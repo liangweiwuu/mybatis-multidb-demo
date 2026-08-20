@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.multidb.mapper.UserMapper">
+
+    <!-- MySQL 版本 -->
+    <select id="findById" resultType="com.example.multidb.entity.User" databaseId="mysql">
+        SELECT id, name, age FROM user WHERE id = #{id}
+    </select>
+
+    <!-- PostgreSQL 版本：表名要加引号，IFNULL 换成 COALESCE -->
+    <select id="findById" resultType="com.example.multidb.entity.User" databaseId="pg">
+        SELECT id, name, COALESCE(age, 0) AS age FROM "user" WHERE id = #{id}
+    </select>
+
+    <!-- 兜底版本：没有匹配 databaseId 时走这里 -->
+    <select id="findById" resultType="com.example.multidb.entity.User">
+        SELECT id, name, age FROM user WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.multidb.entity.User" databaseId="mysql">
+        INSERT INTO user(id, name, age) VALUES (#{id}, #{name}, #{age})
+    </insert>
+
+    <insert id="insert" parameterType="com.example.multidb.entity.User" databaseId="pg">
+        INSERT INTO "user"(id, name, age) VALUES (#{id}, #{name}, #{age})
+    </insert>
+</mapper>
